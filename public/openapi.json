@@ -1,0 +1,47 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Nori API Documentation",
+    "version": "1.0.0",
+    "description": "API documentation for the Nori service."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local API server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": ["Health"],
+        "operationId": "getApiV1Health",
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "health": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  },
+                  "required": ["health"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
