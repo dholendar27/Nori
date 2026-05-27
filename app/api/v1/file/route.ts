@@ -4,6 +4,7 @@ import { authenticate } from "@/lib/authenticate";
 import crypto from 'crypto';
 import { uploadFile } from "@/lib/supabase/uploadFile";
 import {fileUploadSchema} from "@/schema/fileSchema";
+import {documentQueue} from "@/lib/redis_queue";
 
 
 export async function GET(request: NextRequest) {
@@ -144,6 +145,14 @@ export async function POST(request: NextRequest) {
                 user_id: user.id,
                 file_size: filesize
             }
+        })
+
+        await documentQueue.add("document_processing", {
+            userId: uploadedFile.user_id,
+            filePath: uploadedFile.raw_file_path,
+            fileName: uploadedFile.name,
+            fileId: uploadedFile.id,
+            fileType: uploadedFile.file_type
         })
 
         return NextResponse.json(
