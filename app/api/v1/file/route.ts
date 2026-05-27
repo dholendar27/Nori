@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { authenticate } from "@/lib/authenticate";
 import crypto from 'crypto';
 import { uploadFile } from "@/lib/supabase/uploadFile";
+import {fileUploadSchema} from "@/schema/fileSchema";
 
 
 export async function GET(request: NextRequest) {
@@ -86,6 +87,20 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ message: "No file uploaded", success: false }, { status: 401 })
         }
 
+        const parse_response = fileUploadSchema.safeParse(file)
+        if (!parse_response.success) {
+            return NextResponse.json(
+                {
+                    error: {},
+                    success: false,
+                    message: "Unsupported file format. Please use .pdf, .docx, or .txt"
+                },
+                {
+                    status: 401
+                }
+            )
+        }
+
         const filename: string = file.name
         const filesize: number = file.size
         const buffer = Buffer.from(await file.arrayBuffer());
@@ -109,8 +124,8 @@ export async function POST(request: NextRequest) {
             );
         }
         const fileUploadedData = await uploadFile(buffer, `${user.id}/${filename}`, file.type)
-        const supabase_fullpath = fileUploadedData?.fullPath
-        if (!supabase_fullpath) {
+        const supabasePath = fileUploadedData?.path
+        if (!supabasePath) {
             return NextResponse.json(
                 {
                     success: false,
@@ -125,7 +140,7 @@ export async function POST(request: NextRequest) {
                 name: filename,
                 file_type: file.type,
                 file_hash: hash,
-                raw_file_path: supabase_fullpath,
+                raw_file_path: supabasePath,
                 user_id: user.id,
                 file_size: filesize
             }

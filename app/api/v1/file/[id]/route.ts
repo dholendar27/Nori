@@ -93,14 +93,14 @@ export async function DELETE(request: NextRequest, {params}: {params: Promise<{i
 
 
 
-        const file = await prisma.file.delete({
+        const dbFile = await prisma.file.findFirst({
             where: {
                 id: id,
                 user_id: user.id,
             },
         });
 
-        if (!file) {
+        if (!dbFile) {
             return NextResponse.json(
                 {
                     success: false,
@@ -110,10 +110,16 @@ export async function DELETE(request: NextRequest, {params}: {params: Promise<{i
             );
         }
 
-        await deleteFile(file.raw_file_path.replace("nori/",""))
+        await deleteFile(dbFile.raw_file_path);
+        const deletedFile = await prisma.file.delete({
+            where: {
+                id: id,
+            },
+        });
+
         return NextResponse.json(
             {
-                data: file,
+                data: deletedFile,
                 success: true,
                 message: "File deleted successfully",
             },
