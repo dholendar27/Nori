@@ -19,7 +19,6 @@ export const downloadFile = async (filePath: string) => {
     const arrayBuffer = await data.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     return buffer.toString("base64");
-
 }
 
 

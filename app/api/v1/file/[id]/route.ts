@@ -3,6 +3,7 @@ import {authenticate} from "@/lib/authenticate";
 import {JwtPayload} from "jsonwebtoken";
 import {prisma} from "@/lib/db";
 import {deleteFile} from "@/lib/supabase/deleteFile";
+import {delete_embeddings} from "@/lib/pinecone";
 
 export async function GET(request: NextRequest, {params}: {params: Promise<{id: string}>}){
     try {
@@ -111,6 +112,7 @@ export async function DELETE(request: NextRequest, {params}: {params: Promise<{i
         }
 
         await deleteFile(dbFile.raw_file_path);
+        await delete_embeddings(user.id, dbFile.file_hash)
         const deletedFile = await prisma.file.delete({
             where: {
                 id: id,

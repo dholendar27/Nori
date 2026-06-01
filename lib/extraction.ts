@@ -6,11 +6,12 @@ const GEMINI_API_KEY = process.env.GOOGLE_API_KEY;
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
 interface fileDetails {
-    fileName: string,
-    fileType: string,
-    filePath: string,
+    fileName: string
+    fileType: string
+    filePath: string
     userId: string
     fileId: string
+    fileHash: string
 }
 
 export const extract_document = async (details: fileDetails) => {
@@ -20,7 +21,8 @@ export const extract_document = async (details: fileDetails) => {
         fileType: details.fileType,
         filePath: details.filePath,
         userId: details.userId,
-        fileId: details.fileId
+        fileId: details.fileId,
+        fileHash: details.fileHash
     });
 
     try {

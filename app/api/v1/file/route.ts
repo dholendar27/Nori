@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
 
         const uploadedFile = await prisma.file.create({
             data: {
-                name: filename,
+                name: filename.split(".")[0],
                 file_type: file.type,
                 file_hash: hash,
                 raw_file_path: supabasePath,
@@ -152,7 +152,8 @@ export async function POST(request: NextRequest) {
             filePath: uploadedFile.raw_file_path,
             fileName: uploadedFile.name,
             fileId: uploadedFile.id,
-            fileType: uploadedFile.file_type
+            fileType: uploadedFile.file_type,
+            fileHash: uploadedFile.file_hash
         })
 
         return NextResponse.json(
