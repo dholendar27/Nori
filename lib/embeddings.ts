@@ -1,5 +1,5 @@
 import {embed} from "ai";
-import {google} from "@ai-sdk/google"
+import { createVertex } from '@ai-sdk/google-vertex';
 import {TextNode, Metadata} from "llamaindex";
 
 
@@ -13,12 +13,17 @@ type PineconeVector = {
     };
 };
 
+const vertex = createVertex({
+    apiKey: process.env.GOOGLE_VERTEX_API_KEY,
+});
+
 
 export async function embeddings(text: string) {
     const {embedding} = await embed({
-        model: google.embeddingModel("gemini-embedding-2-preview"),
+        model: vertex.embeddingModel("gemini-embedding-001"),
         value: text
     })
+    console.log(embedding)
     return embedding
 }
 

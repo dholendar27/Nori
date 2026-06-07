@@ -10,7 +10,8 @@
     "worker": "bun worker/index.ts"
   },
   "dependencies": {
-    "@ai-sdk/google": "^3.0.80",
+    "@ai-sdk/cohere": "^3.0.36",
+    "@ai-sdk/google-vertex": "^4.0.142",
     "@google/genai": "^2.6.0",
     "@pinecone-database/pinecone": "^7.2.0",
     "@prisma/adapter-pg": "^7.8.0",

@@ -1,9 +1,7 @@
-import {GoogleGenAI} from "@google/genai";
 import {EXTRACTIONPROMPT} from "@/prompts/extraction";
 import {downloadFile} from "@/lib/supabase/downloadFile";
-
-const GEMINI_API_KEY = process.env.GOOGLE_API_KEY;
-const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+import {createVertex} from "@ai-sdk/google-vertex";
+import {generateText} from "ai";
 
 interface fileDetails {
     fileName: string
@@ -13,6 +11,11 @@ interface fileDetails {
     fileId: string
     fileHash: string
 }
+
+const vertex = createVertex({
+    apiKey: process.env.GOOGLE_VERTEX_API_KEY,
+});
+
 
 export const extract_document = async (details: fileDetails) => {
     console.log("Starting document extraction");
@@ -35,32 +38,38 @@ export const extract_document = async (details: fileDetails) => {
         console.log("Model: gemini-2.5-flash");
         console.log("MimeType:", details.fileType);
 
-        const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            contents: [{
-                role: "user",
-                parts: [
-                    { inlineData: { mimeType: details.fileType, data: base64 } },
-                ]
-            }],
-            config: {
-                systemInstruction: EXTRACTIONPROMPT,
-                temperature: 0,
-            }
-        });
 
+        const {text} = await generateText({
+            model: vertex("gemini-2.5-flash"),
+            messages: [
+                {
+                    role: 'user',
+                    content: [
+                        {
+                            type: 'text',
+                            text: EXTRACTIONPROMPT,
+                        },
+                        {
+                            type: 'file',
+                            data: base64,
+                            mediaType: details.fileType,
+                        },
+                    ],
+                },
+            ],
+        })
         console.log("Received response from Gemini");
 
-        if (!response?.text) {
+        if (!text) {
             console.warn("Empty response text received from model");
         } else {
-            console.log("Extracted text length:", response.text.length);
+            console.log("Extracted text length:", text.length);
         }
 
         console.log("Extracted Output:");
-        console.log(response.text);
+        console.log(text);
 
-        return response.text;
+        return text;
 
     } catch (error: any) {
         console.error("Error in extract_document:", error);
